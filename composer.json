@@ -1,7 +1,7 @@
 {
     "name": "fortrabbit/laravel-boost",
     "description": "fortrabbit guideline and agent skill for Laravel Boost",
-    "keywords": ["laravel", "boost", "fortrabbit", "ai", "agent", "skills"],
+    "keywords": ["laravel", "statamic", "boost", "fortrabbit", "ai", "agent", "skills"],
     "homepage": "https://docs.fortrabbit.com",
     "license": "MIT",
     "type": "library",

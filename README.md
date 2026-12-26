@@ -2,6 +2,8 @@
 
 Adds the fortrabbit agent skill to [Laravel Boost](https://github.com/laravel/boost). Coding agents in a Laravel app hosted on fortrabbit then know how to deploy, read logs, change environment variables, run artisan over SSH and pull or push the database.
 
+It works for Statamic apps too: the skill covers the content folders, the Stache and the static cache.
+
 ## Install
 
 Requires [Laravel Boost](https://laravel.com/docs/boost).
