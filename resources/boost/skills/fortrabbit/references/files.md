@@ -15,7 +15,7 @@ Git deploys code. Uploads, images and flat-file content live only on the environ
 |---|---|
 | Laravel | `storage/app/public/` |
 | Craft CMS | The local volume paths: `grep -rn "path\|basePath" config/project/fs config/project/volumes 2>/dev/null`, often `web/uploads/`. Volumes on S3 need no sync. |
-| Statamic | `content/`, `users/`, `public/assets/`, `resources/blueprints/`, `resources/fieldsets/`, `resources/forms/`, `storage/forms/`, those that exist. After a push: `frbit ssh <env> -- php please stache:refresh`, or new content does not show |
+| Statamic | `content/`, `users/`, `public/assets/`, `resources/blueprints/`, `resources/fieldsets/`, `resources/forms/`, `storage/forms/`, those that exist. After a push: `frbit ssh <env> -- php please stache:refresh`, or new content does not show. When a static caching strategy is set (`STATAMIC_STATIC_CACHING_STRATEGY`, or a `strategy` other than `null` in `config/statamic/static_caching.php`), also `php please static:clear`. Name both commands when asking for the yes to the push |
 | Kirby | `content/`, `site/accounts/` only when asked, `media/` can be regenerated |
 | WordPress | `wp-content/uploads/` |
 
@@ -31,7 +31,7 @@ frbit files push web/uploads -e <env> --dry-run
 frbit files push web/uploads -e <env> --confirm <env>
 ```
 
-`--delete` also removes files on the receiving side that the sending side lacks, local ones on a pull: dry run first, show what would be deleted and wait for a yes. Confirm with the person before every push and every `--delete`; both need `--confirm <env>`. Pass `--confirm` only after the yes, since a shell tool has no terminal to type the ID in. Without a shell tool, the person runs the command without `--confirm` and types the ID. On an environment that deploys from git, the push warns that the next deployment overwrites code changes.
+`--delete` also removes files on the receiving side that the sending side lacks, local ones on a pull: dry run first, show what would be deleted and wait for a yes. Confirm with the person before every push and every `--delete`; both need `--confirm <env>`. Pass `--confirm` only after the yes, since a shell tool has no terminal to type the ID in. Without a shell tool, the person runs the command without `--confirm` and types the ID.
 
 No frbit, or a CLI without `files` (`unknown command "files"`): plain rsync, with the IDs filled in:
 
