@@ -3,7 +3,7 @@ name: fortrabbit
 description: >-
   Handles any request about fortrabbit, the PHP hosting platform: the user's account, apps,
   environments, deployments, domains and environment variables, and deploying, operating and
-  troubleshooting Laravel, Craft CMS, Statamic, Kirby, WordPress, Symfony or plain PHP apps hosted
+  troubleshooting Laravel, Craft CMS, Statamic, Kirby, Grav, WordPress, Symfony or plain PHP apps hosted
   there. Covers finding the environment of the current repo, git push and CLI deployments,
   deployment logs, remote commands over SSH (artisan, craft, wp-cli, composer), database pull and
   push, file sync with rsync, HTTP 500/503/504 diagnosis, moving a site from another host,
@@ -18,7 +18,7 @@ compatibility: >-
   with the fortrabbit MCP server (https://mcp.fortrabbit.com/mcp) and the frbit CLI connected.
   On Windows, rsync needs WSL.
 metadata:
-  version: "2.14.2"
+  version: "2.15.0"
   author: fortrabbit
 ---
 
@@ -44,12 +44,13 @@ The MCP tools named here and in the references come from the `fortrabbit` server
 | Account, apps, environments, deployments, domains | `get_you`, `list_*`, `get_*` | `frbit <group> list/get --json` | |
 | Create an app or environment | `create_app`, `create_environment` | `frbit apps create`, `frbit environments create` (first `frbit regions list`, `frbit component-presets list --region R --currency EUR --json` (frbit 1.20.0 and later, else `frbit plans list`), `frbit templates list`, `frbit presets list` before frbit 1.18.0; `--dry-run` shows the price; create only after the user agreed) | |
 | Environment variables | `get_environment`, `update_environment` | `frbit environments variables get/update` | |
-| Branch, build and post-deploy commands | `update_environment` | `frbit environments update` | |
+| Branch, build and post-deploy commands, strategy, exclude patterns | `update_environment` | `frbit environments update` | |
 | PHP version | – | `frbit environments create --php-version`, `frbit environments update <env> --php-version` | dashboard |
 | Deploy | `create_deployment`, or push to the connected branch | `frbit environments deploy <env>` | deploy hook URL |
 | Restart | `restart_environment` | `frbit environments restart <env>` | |
 | Why a deployment failed | `get_deployment`, `get_deployment_logs` | `frbit deployments logs <dp>` (`--follow` while it runs) | |
 | Workers and cron jobs (queue worker, scheduler) | `create_job`, `list_jobs`, `update_job` | `frbit jobs list/create/update <env or job>`, `frbit jobs delete` after a yes | dashboard |
+| What changed, when and by whom | `list_events`, `get_event` | `frbit events list --environment <env>`, `frbit events get <ev>` (frbit 1.32.0 and later) | dashboard, Events |
 | Delete | – | `frbit <group> delete`, after a yes | dashboard |
 | Pull a database | – | `frbit db pull <env> --output /tmp/` | `ssh` + `mysqldump` ([database.md](references/database.md)) |
 | Push a database | – | `frbit db push <file> <env>`, `--confirm <env>` only after a yes | `ssh` + `mysql` ([database.md](references/database.md)) |
@@ -58,6 +59,8 @@ The MCP tools named here and in the references come from the `fortrabbit` server
 | Remote commands | – | – | `ssh`, `mysql` |
 | Runtime logs (PHP, Apache, access, jobs) | `get_environment_logs` | `frbit environments logs <env> --source php --since 1h` | dashboard Logs tab, or log files over SSH |
 | Metrics (usage, errors, response times, memory) | `get_environment_metrics` | `frbit environments metrics <env>`, `--metric <slug> --range 7d` | dashboard metrics tab |
+
+After a change to an app, environment, domain, team or payment method, look up its event and give the person the event's dashboard link (`url`) with the report. A started deployment leaves no event: check it with `get_deployment`.
 
 Most commands in this table need frbit 1.15.0 or later. An unknown command or flag means an older one: the person upgrades it ([access.md](references/access.md)), or use the Other column.
 
@@ -97,6 +100,6 @@ Load the one file that fits the request, two at most.
 | Database pull, push, dump, import, connect a client | [database.md](references/database.md) |
 | Sync uploads, assets, content or all files with rsync | [files.md](references/files.md) |
 | Site returns 404, 500, 503, 504, is slow, "is it live?" | [troubleshooting.md](references/troubleshooting.md) |
-| Laravel, Craft CMS, Statamic, Kirby, WordPress specifics, local dev (DDEV) | [software.md](references/software.md) |
+| Laravel, Craft CMS, Statamic, Kirby, Grav, WordPress specifics, local dev (DDEV) | [software.md](references/software.md) |
 
 Docs: `https://docs.fortrabbit.com/llms.txt` lists every page. Fetch a page as Markdown by inserting `/raw` and appending `.md`: `https://docs.fortrabbit.com/raw/platform/deployment/intro.md`.

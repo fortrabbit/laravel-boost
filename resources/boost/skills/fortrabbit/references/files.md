@@ -17,6 +17,7 @@ Git deploys code. Uploads, images and flat-file content live only on the environ
 | Craft CMS | The local volume paths: `grep -rn "path\|basePath" config/project/fs config/project/volumes 2>/dev/null`, often `web/uploads/`. Volumes on S3 need no sync. |
 | Statamic | `content/`, `users/`, `public/assets/`, `resources/blueprints/`, `resources/fieldsets/`, `resources/forms/`, `storage/forms/`, those that exist. After a push: `frbit ssh <env> -- php please stache:refresh`, or new content does not show. When a static caching strategy is set (`STATAMIC_STATIC_CACHING_STRATEGY`, or a `strategy` other than `null` in `config/statamic/static_caching.php`), also `php please static:clear`. Name both commands when asking for the yes to the push |
 | Kirby | `content/`, `site/accounts/` only when asked, `media/` can be regenerated |
+| Grav | `user/pages/`; on the first setup also `user/config/` and `user/data/`, after that the environment owns them; `user/accounts/` only when asked. Grav 1 only: after a push, `frbit ssh <env> -- php bin/grav clearcache`, or a page older than the newest one on the environment does not show. Name it when asking for the yes to the push |
 | WordPress | `wp-content/uploads/` |
 
 ## With the frbit CLI
@@ -44,15 +45,15 @@ rsync -avzn ./web/uploads/ <env>@ssh.<region>.frbit.app:./web/uploads/
 
 ## Full sync without git
 
-For projects that do not deploy from git, typically WordPress or a quick demo. Pushes the whole project including `vendor/`. Use rsync here: `frbit files` has no excludes.
+For projects that do not deploy from git, typically WordPress or a quick demo. Build first (`composer install --no-dev`, frontend assets), then push the whole project including `vendor/` from its top folder:
 
 ```shell
-rsync -avzn \
-  --exclude='.git/' --exclude='.env' --exclude='.env.*' --exclude='.ddev/' \
-  --exclude='.claude/' --exclude='.agents/' --exclude='node_modules/' --exclude='.DS_Store' \
-  ./ <env>@ssh.<region>.frbit.app:./
+frbit files push -e <env> --exclude node_modules --dry-run
+frbit files push -e <env> --exclude node_modules --confirm <env>
 ```
 
-Drop `-n` after the person confirms the preview. A full pull is `rsync -avz <env>@ssh.<region>.frbit.app:./ ./` with the same excludes.
+Show the dry run and wait for a yes before the second command. `.git`, `.env`, `.ddev` and editor and agent settings stay out on their own. Nothing is built on fortrabbit, there is no deployment history, and visitors can see a mix of old and new files during the push. Then run the post deploy commands of the template over `frbit ssh <env> -- <command>` ([software.md](software.md)) and restart the environment.
 
-An environment that also deploys from git gets the synced code overwritten by the next deployment, except paths in its exclude patterns (the content folders of the Statamic and Kirby templates, for example; with a deploy file, only the patterns in the file count).
+Without `frbit`: `rsync -avzn --exclude='.git/' --exclude='.env' --exclude='.env.*' --exclude='.ddev/' --exclude='.claude/' --exclude='node_modules/' ./ <env>@ssh.<region>.frbit.app:./`, and without `-n` after the yes.
+
+An environment that also deploys from git gets the synced code overwritten by the next deployment, except paths in its exclude patterns (the content folders of the Statamic, Kirby and Grav templates, for example; with a deploy file, only the patterns in the file count).
